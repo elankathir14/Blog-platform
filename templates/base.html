@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Blog Platform with Comments{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar container" aria-label="Primary navigation">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark" aria-hidden="true">B</span>
+                <span class="brand-text">Blog Platform</span>
+            </a>
+
+            <button
+                type="button"
+                class="nav-toggle"
+                id="nav-toggle"
+                aria-expanded="false"
+                aria-controls="nav-menu"
+                aria-label="Toggle navigation menu"
+            >
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
+
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-links">
+                    <li>
+                        <a
+                            href="{{ url_for('index') }}"
+                            class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+                        >Home</a>
+                    </li>
+                    <li>
+                        <a
+                            href="{{ url_for('create_post') }}"
+                            class="nav-link {% if request.endpoint == 'create_post' %}active{% endif %}"
+                        >Create Post</a>
+                    </li>
+                    {% if g.user %}
+                        <li class="nav-user">
+                            <span class="avatar avatar-sm" aria-hidden="true">{{ g.user.username[0]|upper }}</span>
+                            <span class="nav-username">{{ g.user.username }}</span>
+                        </li>
+                        <li>
+                            <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a
+                                href="{{ url_for('login') }}"
+                                class="nav-link {% if request.endpoint == 'login' %}active{% endif %}"
+                            >Login</a>
+                        </li>
+                        <li>
+                            <a
+                                href="{{ url_for('register') }}"
+                                class="btn btn-primary btn-sm {% if request.endpoint == 'register' %}is-current{% endif %}"
+                            >Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main-content container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack" aria-label="Notifications">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}" role="alert">
+                            <span class="flash-message">{{ message }}</span>
+                            <button type="button" class="flash-close" aria-label="Dismiss notification">&times;</button>
+                        </div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-brand">Blog Platform with Comments</p>
+            <p class="footer-note">Built with Python Flask, SQLite, HTML, CSS &amp; JavaScript</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

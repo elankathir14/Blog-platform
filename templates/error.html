@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} {{ title }} | Blog Platform with Comments{% endblock %}
+
+{% block content %}
+<section class="error-wrapper">
+    <div class="card error-card">
+        <span class="error-code">{{ code }}</span>
+        <h1>{{ title }}</h1>
+        <p class="error-description">{{ description }}</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Return Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Create Post | Blog Platform with Comments{% endblock %}
+
+{% block content %}
+<section class="editor-wrapper">
+    <div class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="text-link">&larr; Back to all posts</a>
+    </div>
+
+    <div class="card editor-card">
+        <div class="card-header">
+            <h1>Write a New Blog Post</h1>
+            <p class="card-subtitle">Share your thoughts with the community.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_post') }}" class="stack-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="title" class="form-label">Post Title</label>
+                    <span class="char-counter" data-counter-for="title" data-max="150">0 / 150</span>
+                </div>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    class="form-control"
+                    value="{{ title }}"
+                    maxlength="150"
+                    placeholder="Give your post a clear, engaging title"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="content" class="form-label">Content</label>
+                    <span class="char-counter" data-counter-for="content" data-max="20000" data-words="true">0 words &middot; 0 / 20,000</span>
+                </div>
+                <textarea
+                    id="content"
+                    name="content"
+                    class="form-control textarea-tall"
+                    rows="12"
+                    maxlength="20000"
+                    placeholder="Write your article here..."
+                    required
+                >{{ content }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Publish Post</button>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

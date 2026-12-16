@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Blog Platform with Comments{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <span class="hero-eyebrow">Community Publishing</span>
+        <h1>Share ideas, stories, and thoughtful discussions</h1>
+        <p class="hero-subtitle">
+            Read articles from writers in the community, publish your own posts, and join the conversation in the comments.
+        </p>
+    </div>
+    <div class="hero-actions">
+        <a href="{{ url_for('create_post') }}" class="btn btn-primary">Write a Post</a>
+        {% if not g.user %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline">Create Account</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="toolbar" aria-label="Search blog posts">
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <label for="post-search-input" class="sr-only">Search blog posts</label>
+        <input
+            type="search"
+            id="post-search-input"
+            name="q"
+            class="form-control search-input"
+            value="{{ search_query }}"
+            placeholder="Search posts by title, content, or author..."
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query %}
+            <a href="{{ url_for('index') }}" class="btn btn-outline">Clear</a>
+        {% endif %}
+    </form>
+    <p class="toolbar-meta" id="posts-count-label">
+        {% if search_query %}
+            Showing {{ posts|length }} result{{ '' if posts|length == 1 else 's' }} for &ldquo;{{ search_query }}&rdquo;
+        {% else %}
+            {{ posts|length }} published post{{ '' if posts|length == 1 else 's' }}
+        {% endif %}
+    </p>
+</section>
+
+{% if posts %}
+    <section class="posts-grid" id="posts-grid" aria-label="Published blog posts">
+        {% for post in posts %}
+            <article
+                class="card post-card"
+                data-search="{{ (post.title ~ ' ' ~ post.author_username ~ ' ' ~ post.content)|lower }}"
+            >
+                <div class="post-card-meta">
+                    <div class="author-chip">
+                        <span class="avatar avatar-sm" aria-hidden="true">{{ post.author_username[0]|upper }}</span>
+                        <div>
+                            <span class="author-name">{{ post.author_username }}</span>
+                            <span class="post-date">{{ format_timestamp(post.created_at) }}</span>
+                        </div>
+                    </div>
+                    {% if g.user and g.user.id == post.user_id %}
+                        <span class="badge badge-accent">Your Post</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="post-card-title">
+                    <a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a>
+                </h2>
+
+                <p class="post-card-excerpt">{{ build_excerpt(post.content) }}</p>
+
+                <div class="post-card-footer">
+                    <div class="post-stats">
+                        <span>{{ estimate_reading_time(post.content) }} min read</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{{ post.comment_count }} comment{{ '' if post.comment_count == 1 else 's' }}</span>
+                    </div>
+                    <div class="post-card-links">
+                        {% if g.user and g.user.id == post.user_id %}
+                            <a href="{{ url_for('edit_post', post_id=post.id) }}" class="text-link">Edit</a>
+                        {% endif %}
+                        <a href="{{ url_for('post_detail', post_id=post.id) }}" class="read-more">Read post &rarr;</a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+
+    <div class="empty-state hidden" id="live-search-empty">
+        <h2>No matching posts on this page</h2>
+        <p>Try a different keyword or clear your search filter.</p>
+    </div>
+{% else %}
+    <section class="empty-state">
+        {% if search_query %}
+            <h2>No posts found</h2>
+            <p>We couldn&rsquo;t find any posts matching &ldquo;{{ search_query }}&rdquo;.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-outline">View All Posts</a>
+        {% else %}
+            <h2>No blog posts yet</h2>
+            <p>Be the first to publish a story and start a conversation.</p>
+            <a href="{{ url_for('create_post') }}" class="btn btn-primary">Create the First Post</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

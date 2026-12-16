@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | Blog Platform with Comments{% endblock %}
+
+{% block content %}
+<div class="article-wrapper">
+    <div class="breadcrumb">
+        <a href="{{ url_for('index') }}" class="text-link">&larr; Back to all posts</a>
+    </div>
+
+    <article class="card article-card">
+        <header class="article-header">
+            <div class="article-meta-row">
+                <div class="author-chip">
+                    <span class="avatar avatar-md" aria-hidden="true">{{ post.author_username[0]|upper }}</span>
+                    <div>
+                        <span class="author-name">{{ post.author_username }}</span>
+                        <span class="post-date">
+                            Published {{ format_timestamp(post.created_at) }}
+                            {% if post.updated_at != post.created_at %}
+                                &middot; Edited {{ format_timestamp(post.updated_at) }}
+                            {% endif %}
+                            &middot; {{ estimate_reading_time(post.content) }} min read
+                        </span>
+                    </div>
+                </div>
+
+                {% if g.user and g.user.id == post.user_id %}
+                    <div class="article-actions">
+                        <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-outline btn-sm">Edit</a>
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_post', post_id=post.id) }}"
+                            class="inline-form"
+                            data-confirm="Are you sure you want to delete this post? This will also remove all its comments."
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                {% endif %}
+            </div>
+
+            <h1 class="article-title">{{ post.title }}</h1>
+        </header>
+
+        <div class="article-body">{{ post.content }}</div>
+    </article>
+
+    <section id="comments" class="comments-section" aria-label="Comments">
+        <div class="comments-header">
+            <h2>Comments ({{ comments|length }})</h2>
+        </div>
+
+        {% if g.user %}
+            <div class="card comment-form-card">
+                <form method="POST" action="{{ url_for('add_comment', post_id=post.id) }}" class="stack-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="comment-content" class="form-label">Add a comment as {{ g.user.username }}</label>
+                            <span class="char-counter" data-counter-for="comment-content" data-max="2000">0 / 2,000</span>
+                        </div>
+                        <textarea
+                            id="comment-content"
+                            name="content"
+                            class="form-control"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Share your thoughts on this post..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div class="card comment-auth-prompt">
+                <p>Want to join the conversation? Log in or create an account to leave a comment.</p>
+                <div class="prompt-actions">
+                    <a href="{{ url_for('login', next=url_for('post_detail', post_id=post.id)) }}" class="btn btn-primary btn-sm">Log In</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline btn-sm">Register</a>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if comments %}
+            <div class="comments-list">
+                {% for comment in comments %}
+                    <article class="card comment-card" id="comment-{{ comment.id }}">
+                        <div class="comment-card-header">
+                            <div class="author-chip">
+                                <span class="avatar avatar-sm" aria-hidden="true">{{ comment.author_username[0]|upper }}</span>
+                                <div>
+                                    <div class="comment-author-line">
+                                        <span class="author-name">{{ comment.author_username }}</span>
+                                        {% if comment.user_id == post.user_id %}
+                                            <span class="badge badge-accent">Author</span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="post-date">{{ format_timestamp(comment.created_at) }}</span>
+                                </div>
+                            </div>
+
+                            {% if g.user and g.user.id == comment.user_id %}
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_comment', comment_id=comment.id) }}"
+                                    class="inline-form"
+                                    data-confirm="Delete this comment?"
+                                >
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger-ghost btn-sm">Delete</button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        <p class="comment-body">{{ comment.content }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state empty-state-compact">
+                <p>No comments yet. Be the first to share your thoughts!</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
